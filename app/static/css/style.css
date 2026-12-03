@@ -101,3 +101,11 @@ input, select, textarea { width: 100%; background: #fff; color: var(--navy); bor
 .bar { height: 8px; min-width: 80px; background: var(--tint); border-radius: 2px; }
 .bar > i { display: block; height: 100%; background: var(--navy); border-radius: 2px; }
 .bar.low > i { background: var(--red); }
+
+/* Auth and users */
+body.anon .content { margin: 0 auto; max-width: 420px; padding: 48px 16px; }
+.badge.off { border-style: dashed; color: var(--text2); }
+.sidebar .who form { margin: 8px 0 0; }
+.sidebar .role { font-size: .8rem; color: rgba(255,255,255,.75); }
+.linkbtn { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.7);
+  border-radius: 4px; padding: 6px 12px; font: inherit; font-size: .9rem; cursor: pointer; }
