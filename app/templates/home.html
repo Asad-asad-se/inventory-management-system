@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Setup check{% endblock %}
+{% block content %}
+<h1>Setup check</h1>
+<p class="sub">Database connection and layout test. The Dashboard replaces this page in Step 3.</p>
+
+<div class="panel">
+  <div class="panel-h">Connection</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Database</th><td class="mono">{{ info.db }}</td></tr>
+      <tr><th>MySQL version</th><td class="mono">{{ info.version }}</td></tr>
+      <tr><th>App user</th><td class="mono">{{ info.db_user }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Row counts</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Table</th><th class="r">Rows</th></tr></thead>
+      <tbody>
+        {% for row in counts %}
+        <tr><td>{{ row.item }}</td><td class="r mono">{{ row.n }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
