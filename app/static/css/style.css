@@ -125,3 +125,10 @@ body.anon .content { margin: 0 auto; max-width: 420px; padding: 48px 16px; }
 .filters .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 form.inline { display: flex; gap: 6px; align-items: center; }
 input.qty { width: 90px; padding: 4px 8px; }
+
+/* Orders */
+.actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.actions-row form { margin: 0; }
+table.lines { min-width: 640px; }
+table.lines select { min-width: 280px; }
+table.lines input { min-width: 110px; }
