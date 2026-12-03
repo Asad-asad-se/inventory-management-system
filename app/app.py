@@ -6,6 +6,7 @@ from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import auth
 import catalog
+import orders
 import db
 from config import Config
 
@@ -20,6 +21,7 @@ def create_app():
     db.init_app(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(catalog.bp)
+    app.register_blueprint(orders.bp)
 
     @app.template_filter("pkr")
     def pkr(value):
