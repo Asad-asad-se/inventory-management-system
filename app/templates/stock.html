@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<h1>Stock</h1>
+<p class="sub">On-hand quantity per warehouse. The bar is full at twice the reorder level and turns red at or below it.</p>
+
+<div class="panel">
+  <form class="filters" method="get" action="{{ url_for('catalog.stock') }}">
+    <div class="field">
+      <label for="warehouse">Warehouse</label>
+      <select id="warehouse" name="warehouse">
+        <option value="">All warehouses</option>
+        {% for w in warehouses %}
+        <option value="{{ w.warehouse_id }}"{% if wh == w.warehouse_id %} selected{% endif %}>{{ w.warehouse_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" name="q" value="{{ q }}" placeholder="Name or SKU">
+    </div>
+    <div class="field check">
+      <label><input type="checkbox" name="low" value="1"{% if only_low %} checked{% endif %}> Low stock only</label>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">Filter</button>
+      <a class="btn outline" href="{{ url_for('catalog.stock') }}">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Warehouse</th><th>SKU</th><th>Product</th><th class="r">On hand</th><th class="r">Reorder at</th><th>Level</th>{% if session.get('role') in ('Manager', 'Admin') %}<th>Adjust (+ / -)</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.warehouse_name }}</td>
+          <td class="mono">{{ r.sku }}</td>
+          <td>{{ r.product_name }}{% if not r.is_active %} <span class="badge off">Inactive</span>{% endif %}</td>
+          <td class="r mono{% if r.is_low %} low{% endif %}">{{ r.quantity }}</td>
+          <td class="r mono">{{ r.reorder_level }}</td>
+          <td><div class="bar{% if r.is_low %} low{% endif %}"><i style="width: {{ r.pct|int }}%"></i></div></td>
+          {% if session.get('role') in ('Manager', 'Admin') %}
+          <td>
+            <form class="inline" method="post" action="{{ url_for('catalog.stock_adjust') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="warehouse_id" value="{{ r.warehouse_id }}">
+              <input type="hidden" name="product_id" value="{{ r.product_id }}">
+              <input class="qty mono" name="change" type="number" step="1" required aria-label="Adjustment for {{ r.product_name }}">
+              <button class="btn outline small" type="submit">Apply</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No stock rows match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="sub">{{ rows|length }} stock row(s) shown.</p>
+{% endblock %}
