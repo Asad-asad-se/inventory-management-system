@@ -33,6 +33,18 @@ Design documents are in [`docs/`](docs):
 - [Data dictionary](docs/02_data_dictionary.md)
 - [Functional dependencies and normalization](docs/03_normalization.md)
 
+## Database logic
+
+| Object | Purpose |
+|---|---|
+| `sp_receive_purchase_order` | Receives a pending purchase order in full and adds stock |
+| `sp_ship_sales_order` | Ships a pending sales order; rolls back if any item is short |
+| `sp_adjust_stock` | Manual correction, cannot make stock negative |
+| `sp_cancel_order` | Cancels a pending purchase or sales order |
+| Audit triggers | Log changes to products, customers and order status |
+| Category trigger | Stops a category from being its own parent |
+| `ims_app`, `ims_report` | Limited database users (no root in the app) |
+
 ## Project structure
 
 ```
@@ -48,8 +60,8 @@ app/        Flask web application
 |---|---|
 | Design, schema docs, normalization | Done |
 | Tables and sample data | Done |
-| Queries, views, indexes | Pending |
-| Procedures, triggers, security, tests | Pending |
+| Queries, views, indexes | Done |
+| Procedures, triggers, security, tests | Done |
 | Web app | Pending |
 | Online deployment | Pending |
 
@@ -57,17 +69,21 @@ This table is updated as each part is finished.
 
 ## Running it locally with MySQL Workbench
 
-Requires MySQL 8.0 and MySQL Workbench. The scripts will be added to `database/` and should be run in this order:
+Requires MySQL 8.0 and MySQL Workbench.
 
-1. `01_schema.sql`
-2. `02_data.sql`
-3. `03_queries.sql`
-4. `04_views_indexes.sql`
-5. `05_procedures_triggers.sql`
-6. `06_security.sql`
-7. `07_tests.sql`
+1. Open MySQL Workbench and connect as `root`.
+2. Open and run (lightning icon) each script in `database/` in this order:
+   1. `01_schema.sql` (creates `inventory_db` and all tables)
+   2. `02_data.sql`
+   3. `03_queries.sql` (optional, sample queries only)
+   4. `04_views_indexes.sql`
+   5. `05_procedures_triggers.sql`
+   6. `06_security.sql`
+   7. `07_tests.sql`
+3. Before `07_tests.sql`, turn on **Query > Continue on SQL Query Error**. Some tests are meant to fail, for example selling more than is in stock.
+4. To start fresh, run the scripts again from `01_schema.sql`.
 
-Exact steps will be written here once the scripts are in the repository.
+The passwords in `06_security.sql` are placeholders. Change them before any online use.
 
 ## Team
 
