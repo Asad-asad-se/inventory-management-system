@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ k.title }}{% endblock %}
+{% block content %}
+<h1>{{ k.title }}</h1>
+<p class="sub">New orders start as PENDING. {{ k.main_label }} and cancel run through stored procedures.</p>
+
+<div class="panel">
+  <form class="filters" method="get">
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="all">All</option>
+        {% for s in k.statuses %}
+        <option value="{{ s }}"{% if status == s %} selected{% endif %}>{{ s|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">Filter</button>
+      <a class="btn outline" href="{{ k.base }}">Reset</a>
+      <a class="btn outline" href="{{ k.base }}/new">New {{ k.one|lower }}</a>
+    </div>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>No.</th><th>Date</th><th>{{ k.party_label }}</th><th>Warehouse</th><th class="r">Lines</th><th class="r">Value (PKR)</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="mono">{{ r.id }}</td>
+          <td class="mono">{{ r.order_date.strftime('%Y-%m-%d') }}</td>
+          <td>{{ r.party }}</td>
+          <td>{{ r.warehouse_name }}</td>
+          <td class="r mono">{{ r.lines }}</td>
+          <td class="r mono">{{ r.total|pkr }}</td>
+          <td><span class="badge{% if r.status == 'CANCELLED' %} off{% endif %}">{{ r.status }}</span></td>
+          <td><a class="btn outline small" href="{{ k.base }}/{{ r.id }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8">No orders match this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
