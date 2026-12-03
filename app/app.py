@@ -19,6 +19,10 @@ def create_app():
     db.init_app(app)
     app.register_blueprint(auth.bp)
 
+    @app.template_filter("pkr")
+    def pkr(value):
+        return "-" if value is None else f"{value:,.0f}"
+
     @app.before_request
     def require_login():
         if request.endpoint is None or request.endpoint in PUBLIC_ENDPOINTS:
@@ -33,19 +37,60 @@ def create_app():
 
     @app.get("/")
     def home():
-        info = db.query_one(
-            "SELECT DATABASE() AS db, VERSION() AS version, CURRENT_USER() AS db_user"
-        )
-        counts = db.query_all(
+        kpi = db.query_one(
             """
-            SELECT 'Products' AS item, COUNT(*) AS n FROM products
-            UNION ALL SELECT 'Customers', COUNT(*) FROM customers
-            UNION ALL SELECT 'Suppliers', COUNT(*) FROM suppliers
-            UNION ALL SELECT 'Warehouses', COUNT(*) FROM warehouses
-            UNION ALL SELECT 'Stock rows', COUNT(*) FROM stock
+            SELECT
+              (SELECT COALESCE(SUM(quantity), 0) FROM stock) AS units,
+              (SELECT COALESCE(SUM(s.quantity * p.selling_price), 0)
+                 FROM stock s JOIN products p ON p.product_id = s.product_id) AS value,
+              (SELECT COUNT(*) FROM v_low_stock) AS low,
+              (SELECT COUNT(*) FROM purchase_orders WHERE status = 'PENDING') AS po,
+              (SELECT COUNT(*) FROM sales_orders WHERE status = 'PENDING') AS so
             """
         )
-        return render_template("home.html", info=info, counts=counts)
+        low = db.query_all(
+            """
+            SELECT warehouse_name, sku, product_name, quantity, reorder_level, shortage,
+                   LEAST(100, ROUND(quantity * 100 / NULLIF(reorder_level, 0))) AS pct
+            FROM v_low_stock
+            ORDER BY shortage DESC, product_name
+            """
+        )
+        pending = db.query_all(
+            """
+            SELECT 'PO' AS kind, po.po_id AS id, po.order_date, s.supplier_name AS party,
+                   w.warehouse_name, SUM(i.quantity * i.unit_price) AS total
+            FROM purchase_orders po
+            JOIN suppliers s ON s.supplier_id = po.supplier_id
+            JOIN warehouses w ON w.warehouse_id = po.warehouse_id
+            JOIN purchase_order_items i ON i.po_id = po.po_id
+            WHERE po.status = 'PENDING'
+            GROUP BY po.po_id, po.order_date, s.supplier_name, w.warehouse_name
+            UNION ALL
+            SELECT 'SO', so.so_id, so.order_date, c.customer_name,
+                   w.warehouse_name, SUM(i.quantity * i.unit_price)
+            FROM sales_orders so
+            JOIN customers c ON c.customer_id = so.customer_id
+            JOIN warehouses w ON w.warehouse_id = so.warehouse_id
+            JOIN sales_order_items i ON i.so_id = so.so_id
+            WHERE so.status = 'PENDING'
+            GROUP BY so.so_id, so.order_date, c.customer_name, w.warehouse_name
+            ORDER BY order_date, kind, id
+            """
+        )
+        moves = db.query_all(
+            """
+            SELECT m.moved_at, m.movement_type, m.quantity_change,
+                   p.product_name, w.warehouse_name, u.full_name
+            FROM stock_movements m
+            JOIN products p ON p.product_id = m.product_id
+            JOIN warehouses w ON w.warehouse_id = m.warehouse_id
+            JOIN users u ON u.user_id = m.user_id
+            ORDER BY m.moved_at DESC, m.movement_id DESC
+            LIMIT 8
+            """
+        )
+        return render_template("dashboard.html", kpi=kpi, low=low, pending=pending, moves=moves)
 
     @app.get("/health")
     def health():
