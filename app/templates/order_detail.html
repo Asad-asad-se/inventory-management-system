@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ k.one }} {{ head.id }}{% endblock %}
+{% block content %}
+<h1>{{ k.one }} <span class="mono">{{ head.id }}</span></h1>
+<p class="sub"><a href="{{ k.base }}">Back to {{ k.title|lower }}</a></p>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <tr><th>Status</th><td><span class="badge{% if head.status == 'CANCELLED' %} off{% endif %}">{{ head.status }}</span></td></tr>
+      <tr><th>{{ k.party_label }}</th><td>{{ head.party }}</td></tr>
+      <tr><th>Warehouse</th><td>{{ head.warehouse_name }}</td></tr>
+      <tr><th>Date</th><td class="mono">{{ head.order_date.strftime('%Y-%m-%d') }}</td></tr>
+      <tr><th>Created by</th><td>{{ head.created_by }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Items</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>SKU</th><th>Product</th><th class="r">Qty</th>{% if k.code == 'SO' %}<th class="r">In stock</th>{% endif %}<th class="r">Unit price</th><th class="r">Line total</th></tr>
+      </thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td class="mono">{{ i.sku }}</td>
+          <td>{{ i.product_name }}</td>
+          <td class="r mono">{{ i.quantity }}</td>
+          {% if k.code == 'SO' %}<td class="r mono{% if head.status == 'PENDING' and i.available < i.quantity %} low{% endif %}">{{ i.available }}</td>{% endif %}
+          <td class="r mono">{{ i.unit_price|pkr }}</td>
+          <td class="r mono">{{ i.line_total|pkr }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+          <th colspan="{{ 5 if k.code == 'SO' else 4 }}" class="r">Total (PKR)</th>
+          <td class="r mono"><strong>{{ total|pkr }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if head.status == 'PENDING' %}
+<div class="actions-row">
+  <form method="post" action="{{ k.base }}/{{ head.id }}/{{ k.main_path }}" onsubmit="return confirm('{{ k.main_label }} this order now?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">{{ k.main_label }} order</button>
+  </form>
+  {% if session.get('role') in ('Manager', 'Admin') %}
+  <form method="post" action="{{ k.base }}/{{ head.id }}/cancel" onsubmit="return confirm('Cancel this order?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn outline" type="submit">Cancel order</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
