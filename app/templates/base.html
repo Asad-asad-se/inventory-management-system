@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 </head>
-<body>
+<body{% if not session.get('user_id') %} class="anon"{% endif %}>
+  {% if session.get('user_id') %}
   <header class="topbar">
     <button class="menu-btn" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button>
     <span class="brand">Inventory</span>
@@ -22,14 +23,21 @@
     <div class="brand">Inventory</div>
     <nav>
       {% set nav = [("Dashboard","/"),("Products","/products"),("Stock","/stock"),("Purchase Orders","/purchase-orders"),("Sales Orders","/sales-orders"),("Reports","/reports")] %}
+      {% if session.get('role') == 'Admin' %}{% set nav = nav + [("Users","/users")] %}{% endif %}
       {% for name, href in nav %}
       <a href="{{ href }}"{% if (href == '/' and request.path == '/') or (href != '/' and request.path.startswith(href)) %} class="active" aria-current="page"{% endif %}>{{ name }}</a>
       {% endfor %}
     </nav>
     <div class="who">
-      {% if session.get('user_id') %}{{ session.get('user_name') }}{% else %}Not signed in{% endif %}
+      <div>{{ session.get('user_name') }}</div>
+      <div class="role">{{ session.get('role') }}</div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="linkbtn" type="submit">Sign out</button>
+      </form>
     </div>
   </aside>
+  {% endif %}
 
   <main class="content">
     {% with messages = get_flashed_messages(with_categories=true) %}
