@@ -5,6 +5,7 @@ from flask import Flask, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import auth
+import catalog
 import db
 from config import Config
 
@@ -18,6 +19,7 @@ def create_app():
     csrf.init_app(app)
     db.init_app(app)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(catalog.bp)
 
     @app.template_filter("pkr")
     def pkr(value):
