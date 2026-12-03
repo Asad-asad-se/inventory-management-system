@@ -109,3 +109,8 @@ body.anon .content { margin: 0 auto; max-width: 420px; padding: 48px 16px; }
 .sidebar .role { font-size: .8rem; color: rgba(255,255,255,.75); }
 .linkbtn { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.7);
   border-radius: 4px; padding: 6px 12px; font: inherit; font-size: .9rem; cursor: pointer; }
+
+/* Dashboard */
+.kpi .v.low { color: var(--red); }
+.kpi .l { line-height: 1.3; }
+.bar { min-width: 100px; }
