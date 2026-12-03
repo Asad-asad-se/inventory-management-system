@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="sub">Stock position and open work across all warehouses.</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="v">{{ kpi.units|pkr }}</div><div class="l">Units in stock</div></div>
+  <div class="kpi"><div class="v">{{ kpi.value|pkr }}</div><div class="l">Stock value (PKR)</div></div>
+  <div class="kpi"><div class="v{% if kpi.low %} low{% endif %}">{{ kpi.low }}</div><div class="l">Low stock items</div></div>
+  <div class="kpi"><div class="v">{{ kpi.po + kpi.so }}</div><div class="l">Pending orders ({{ kpi.po }} PO, {{ kpi.so }} SO)</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Low stock</div>
+  {% if low %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Warehouse</th><th>SKU</th><th>Product</th><th class="r">On hand</th><th class="r">Reorder at</th><th>Level</th></tr>
+      </thead>
+      <tbody>
+        {% for r in low %}
+        <tr>
+          <td>{{ r.warehouse_name }}</td>
+          <td class="mono">{{ r.sku }}</td>
+          <td>{{ r.product_name }}</td>
+          <td class="r mono low">{{ r.quantity }}</td>
+          <td class="r mono">{{ r.reorder_level }}</td>
+          <td><div class="bar low"><i style="width: {{ r.pct|int }}%"></i></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="panel-b">No active product is at or below its reorder level.</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-h">Pending orders</div>
+  {% if pending %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Type</th><th>No.</th><th>Date</th><th>Supplier / Customer</th><th>Warehouse</th><th class="r">Value (PKR)</th></tr>
+      </thead>
+      <tbody>
+        {% for o in pending %}
+        <tr>
+          <td><span class="badge">{{ o.kind }}</span></td>
+          <td class="mono">{{ o.id }}</td>
+          <td class="mono">{{ o.order_date.strftime('%Y-%m-%d') }}</td>
+          <td>{{ o.party }}</td>
+          <td>{{ o.warehouse_name }}</td>
+          <td class="r mono">{{ o.total|pkr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="panel-b">No pending orders.</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-h">Recent stock movements</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>When</th><th>Type</th><th>Product</th><th>Warehouse</th><th class="r">Change</th><th>By</th></tr>
+      </thead>
+      <tbody>
+        {% for m in moves %}
+        <tr>
+          <td class="mono">{{ m.moved_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><span class="badge">{{ m.movement_type.replace('_', ' ') }}</span></td>
+          <td>{{ m.product_name }}</td>
+          <td>{{ m.warehouse_name }}</td>
+          <td class="r mono">{{ "%+d"|format(m.quantity_change) }}</td>
+          <td>{{ m.full_name }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No movements yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
