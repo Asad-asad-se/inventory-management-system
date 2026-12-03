@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}New {{ k.one|lower }}{% endblock %}
+{% block content %}
+<h1>New {{ k.one|lower }}</h1>
+<p class="sub">The order is saved as PENDING. Leave a price empty to use the {% if kind == 'po' %}supplier's listed supply price{% else %}product's selling price{% endif %}. Empty lines are ignored.</p>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="panel">
+    <div class="filters">
+      <div class="field">
+        <label for="party">{{ k.party_label }}</label>
+        <select id="party" name="party" required>
+          <option value="">Choose</option>
+          {% for p in parties %}
+          <option value="{{ p.id }}"{% if form.party == p.id|string %} selected{% endif %}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="warehouse">Warehouse</label>
+        <select id="warehouse" name="warehouse" required>
+          <option value="">Choose</option>
+          {% for w in warehouses %}
+          <option value="{{ w.warehouse_id }}"{% if form.warehouse == w.warehouse_id|string %} selected{% endif %}>{{ w.warehouse_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="lines">
+        <thead>
+          <tr><th>#</th><th>Product</th><th>Quantity</th><th>Unit price (PKR)</th></tr>
+        </thead>
+        <tbody>
+          {% for ln in form.lines %}
+          {% set n = loop.index0 %}
+          <tr>
+            <td class="mono">{{ loop.index }}</td>
+            <td>
+              <select name="product_{{ n }}" aria-label="Product for line {{ loop.index }}">
+                <option value="">-</option>
+                {% for p in products %}
+                <option value="{{ p.product_id }}"{% if ln.product == p.product_id|string %} selected{% endif %}>{{ p.sku }} | {{ p.product_name }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td><input class="mono" name="qty_{{ n }}" type="number" min="1" max="100000" step="1" value="{{ ln.qty }}" aria-label="Quantity for line {{ loop.index }}"></td>
+            <td><input class="mono" name="price_{{ n }}" inputmode="decimal" placeholder="automatic" value="{{ ln.price }}" aria-label="Price for line {{ loop.index }}"></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <button class="btn" type="submit">Create order</button>
+  <a class="btn outline" href="{{ k.base }}">Cancel</a>
+</form>
+{% endblock %}
