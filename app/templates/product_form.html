@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{% if product %}Edit product{% else %}Add product{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if product %}Edit product{% else %}Add product{% endif %}</h1>
+<p class="sub">Price changes and deactivation are recorded in the audit log.</p>
+
+<div class="panel">
+  <div class="panel-b">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="sku">SKU</label>
+        <input id="sku" name="sku" class="mono" maxlength="30" required value="{{ form.sku or '' }}">
+      </div>
+      <div class="field">
+        <label for="product_name">Product name</label>
+        <input id="product_name" name="product_name" maxlength="120" required value="{{ form.product_name or '' }}">
+      </div>
+      <div class="field">
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id" required>
+          <option value="">Choose a category</option>
+          {% for c in cats %}
+          <option value="{{ c.category_id }}"{% if form.category_id == c.category_id %} selected{% endif %}>{{ '- ' * c.level }}{{ c.category_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="unit">Unit (pcs, kg, box)</label>
+        <input id="unit" name="unit" maxlength="20" required value="{{ form.unit or '' }}">
+      </div>
+      <div class="field">
+        <label for="selling_price">Selling price (PKR)</label>
+        <input id="selling_price" name="selling_price" class="mono" inputmode="decimal" required value="{{ form.selling_price if form.selling_price is not none else '' }}">
+      </div>
+      <div class="field">
+        <label for="is_active">Status</label>
+        <select id="is_active" name="is_active">
+          <option value="1"{% if form.is_active %} selected{% endif %}>Active</option>
+          <option value="0"{% if not form.is_active %} selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">{% if product %}Save changes{% else %}Add product{% endif %}</button>
+      <a class="btn outline" href="{{ url_for('catalog.products') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
