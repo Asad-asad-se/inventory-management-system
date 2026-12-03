@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<h1><span class="mono">{{ code }}</span></h1>
+<div class="flash error">{{ message }}</div>
+<a class="btn outline" href="/">Back to start</a>
+{% endblock %}
