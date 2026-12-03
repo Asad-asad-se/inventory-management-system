@@ -47,7 +47,7 @@ app/        Flask web application
 | Part | State |
 |---|---|
 | Design, schema docs, normalization | Done |
-| Tables and sample data | Pending |
+| Tables and sample data | Done |
 | Queries, views, indexes | Pending |
 | Procedures, triggers, security, tests | Pending |
 | Web app | Pending |
