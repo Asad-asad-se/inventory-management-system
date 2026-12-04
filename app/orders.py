@@ -60,7 +60,7 @@ def list_view(kind):
         f"""
         SELECT o.{k['pk']} AS id, o.order_date, o.status,
                p.{k['party_name']} AS party, w.warehouse_name,
-               COUNT(i.product_id) AS lines,
+               COUNT(i.product_id) AS line_count,
                SUM(i.quantity * i.unit_price) AS total
         FROM {k['table']} o
         JOIN {k['party_table']} p ON p.{k['party_pk']} = o.{k['party_pk']}

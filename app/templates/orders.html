@@ -34,7 +34,7 @@
           <td class="mono">{{ r.order_date.strftime('%Y-%m-%d') }}</td>
           <td>{{ r.party }}</td>
           <td>{{ r.warehouse_name }}</td>
-          <td class="r mono">{{ r.lines }}</td>
+          <td class="r mono">{{ r.line_count }}</td>
           <td class="r mono">{{ r.total|pkr }}</td>
           <td><span class="badge{% if r.status == 'CANCELLED' %} off{% endif %}">{{ r.status }}</span></td>
           <td><a class="btn outline small" href="{{ k.base }}/{{ r.id }}">Open</a></td>
