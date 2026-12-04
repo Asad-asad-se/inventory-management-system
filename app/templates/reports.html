@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<p class="sub">Sales and supplier reports can be limited by order date. Stock reports always show the current position.</p>
+
+<div class="panel">
+  <form class="filters" method="get" action="{{ url_for('reports.reports') }}">
+    <div class="field">
+      <label for="from">From</label>
+      <input id="from" name="from" type="date" value="{{ start }}">
+    </div>
+    <div class="field">
+      <label for="to">To</label>
+      <input id="to" name="to" type="date" value="{{ end }}">
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">Apply</button>
+      <a class="btn outline" href="{{ url_for('reports.reports') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Sales by month (shipped orders)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th class="r">Orders</th><th class="r">Units</th><th class="r">Revenue (PKR)</th></tr></thead>
+      <tbody>
+        {% for r in monthly %}
+        <tr><td class="mono">{{ r.month }}</td><td class="r mono">{{ r.orders }}</td><td class="r mono">{{ r.units }}</td><td class="r mono">{{ r.revenue|pkr }}</td></tr>
+        {% else %}
+        <tr><td colspan="4">No shipped orders in this range.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Top 5 products by units sold</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>SKU</th><th>Product</th><th class="r">Units</th><th class="r">Revenue (PKR)</th></tr></thead>
+      <tbody>
+        {% for r in top_products %}
+        <tr><td class="mono">{{ r.sku }}</td><td>{{ r.product_name }}</td><td class="r mono">{{ r.units }}</td><td class="r mono">{{ r.revenue|pkr }}</td></tr>
+        {% else %}
+        <tr><td colspan="4">No sales in this range.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Customers above 100,000 PKR revenue</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Customer</th><th>City</th><th class="r">Orders</th><th class="r">Revenue (PKR)</th></tr></thead>
+      <tbody>
+        {% for r in customers %}
+        <tr><td>{{ r.customer_name }}</td><td>{{ r.city }}</td><td class="r mono">{{ r.orders }}</td><td class="r mono">{{ r.revenue|pkr }}</td></tr>
+        {% else %}
+        <tr><td colspan="4">No customer passes this threshold in this range.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Supplier spend (received orders)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Supplier</th><th>City</th><th class="r">Orders</th><th class="r">Spent (PKR)</th></tr></thead>
+      <tbody>
+        {% for r in suppliers %}
+        <tr><td>{{ r.supplier_name }}</td><td>{{ r.city }}</td><td class="r mono">{{ r.orders }}</td><td class="r mono">{{ r.spent|pkr }}</td></tr>
+        {% else %}
+        <tr><td colspan="4">No received orders in this range.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Stock value by warehouse (at selling price)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Warehouse</th><th>City</th><th class="r">Products</th><th class="r">Units</th><th class="r">Value (PKR)</th></tr></thead>
+      <tbody>
+        {% for r in warehouses %}
+        <tr><td>{{ r.warehouse_name }}</td><td>{{ r.city }}</td><td class="r mono">{{ r.products }}</td><td class="r mono">{{ r.units }}</td><td class="r mono">{{ r.value|pkr }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">Consistency check: stock vs movement log</div>
+  {% if mismatches %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Warehouse</th><th>SKU</th><th>Product</th><th class="r">Stock</th><th class="r">Movements sum</th></tr></thead>
+      <tbody>
+        {% for r in mismatches %}
+        <tr><td>{{ r.warehouse_name }}</td><td class="mono">{{ r.sku }}</td><td>{{ r.product_name }}</td><td class="r mono low">{{ r.stock_qty }}</td><td class="r mono">{{ r.movement_sum }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="panel-b">Every stock row equals the sum of its movements. No mismatch.</div>
+  {% endif %}
+</div>
+
+{% if session.get('role') in ('Manager', 'Admin') %}
+<div class="panel">
+  <div class="panel-h">Recent audit log (last 15 changes)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>When</th><th>By</th><th>Table</th><th class="r">Record</th><th>Action</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        {% for a in audit %}
+        <tr>
+          <td class="mono">{{ a.logged_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ a.full_name or '-' }}</td>
+          <td class="mono">{{ a.table_name }}</td>
+          <td class="r mono">{{ a.record_id }}</td>
+          <td><span class="badge">{{ a.action }}</span></td>
+          <td class="mono json">{{ a.old_values or '-' }}</td>
+          <td class="mono json">{{ a.new_values or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No audit entries.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
