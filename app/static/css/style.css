@@ -132,3 +132,7 @@ input.qty { width: 90px; padding: 4px 8px; }
 table.lines { min-width: 640px; }
 table.lines select { min-width: 280px; }
 table.lines input { min-width: 110px; }
+
+/* Reports */
+td.json { white-space: normal; max-width: 280px; word-break: break-word; font-size: .8rem; }
+.filters input[type="date"] { min-height: 38px; }
