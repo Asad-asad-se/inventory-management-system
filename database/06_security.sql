@@ -15,7 +15,7 @@ DROP USER IF EXISTS 'ims_report'@'%';
 -- ---------------------------------------------------------------------
 -- 1. ims_app: the user the Flask app connects with (not root)
 -- ---------------------------------------------------------------------
-CREATE USER 'ims_app'@'%' IDENTIFIED BY 'ChangeMe#App2026';
+CREATE USER 'ims_app'@'%' IDENTIFIED BY 'REPLACE_WITH_STRONG_PASSWORD';
 
 -- Read everything (needed for pages and login)
 GRANT SELECT ON inventory_db.* TO 'ims_app'@'%';
@@ -43,7 +43,7 @@ GRANT EXECUTE ON PROCEDURE inventory_db.sp_cancel_order           TO 'ims_app'@'
 -- ---------------------------------------------------------------------
 -- 2. ims_report: read-only user for reports
 -- ---------------------------------------------------------------------
-CREATE USER 'ims_report'@'%' IDENTIFIED BY 'ChangeMe#Report2026';
+CREATE USER 'ims_report'@'%' IDENTIFIED BY 'REPLACE_WITH_STRONG_PASSWORD_2';
 
 GRANT SELECT ON inventory_db.v_current_inventory TO 'ims_report'@'%';
 GRANT SELECT ON inventory_db.v_low_stock         TO 'ims_report'@'%';
